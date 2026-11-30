@@ -50,3 +50,18 @@ export const LogOutIcon = (p: IconProps) => (
     <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10" />
   </Svg>
 );
+
+export const CloseIcon = () => 
+  <Svg>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </Svg>;
+
+export const LinkIcon = () => 
+  <Svg>
+    <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+  </Svg>;
+
+export const AlertIcon = () => 
+  <Svg>
+    <circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.01" />
+  </Svg>;
