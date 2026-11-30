@@ -21,7 +21,14 @@ const session = () => ({
   user,
 });
 
-export async function mockSupabase(page: Page) {
+type Tables = { boards?: { id: string; name: string }[] };
+
+export async function mockSupabase(page: Page, tables: Tables = {}) {
+  await page.route("**/rest/v1/**", (route) => {
+    const table = new URL(route.request().url()).pathname.split("/").pop() as keyof Tables;
+    return route.fulfill({ json: tables[table] ?? [] });
+  });
+  
   await page.route("**/auth/v1/**", (route) => {
     const url = route.request().url();
 
