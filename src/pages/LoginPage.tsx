@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router";
+import { Navigate, useNavigate, Link } from "react-router";
 import Logo from "../components/Logo";
 import ScrollingWall from "../components/ScrollingWall";
 import { supabase } from "../lib/supabase";
@@ -70,7 +70,7 @@ export default function LoginPage() {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between">
               <label htmlFor="password" className={labelClass}>Password</label>
-              {isLogin && <a href="#" className={`text-[13px] ${linkClass}`}>Forgot password?</a>}
+              {isLogin && <Link to="/forgot-password" className={`text-[13px] ${linkClass}`}>Forgot password?</Link>}
             </div>
             <input
               id="password"
