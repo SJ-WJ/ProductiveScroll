@@ -34,7 +34,7 @@ test("saving a link with a preview and tags", async ({ page }) => {
   const saved = await recordSaves(page);
   await logIn(page);
 
-  await page.getByRole("button", { name: "Capture" }).click();
+  await page.getByRole("button", { name: "Capture", exact: true }).click();
   await page.getByLabel("Link", { exact: true }).fill(youtubeLink);
   await expect(page.getByText("How Copenhagen built its bike network")).toBeVisible();
   await expect(page.getByRole("dialog").getByText("YouTube")).toBeVisible();
@@ -58,7 +58,7 @@ test("a site without a preview still saves, with your own title", async ({ page 
   const saved = await recordSaves(page);
   await logIn(page);
 
-  await page.getByRole("button", { name: "Capture" }).click();
+  await page.getByRole("button", { name: "Capture", exact: true }).click();
   await page.getByLabel("Link", { exact: true }).fill("instagram.com/p/C8x2kLmN4pQ/");
   await expect(page.getByText("Preview unavailable")).toBeVisible();
 
@@ -71,7 +71,7 @@ test("a site without a preview still saves, with your own title", async ({ page 
 
 test("Save stays disabled until the text is a real link", async ({ page }) => {
   await logIn(page);
-  await page.getByRole("button", { name: "Capture" }).click();
+  await page.getByRole("button", { name: "Capture", exact: true }).click();
   await page.getByLabel("Link", { exact: true }).fill("not a link");
   await expect(page.getByText("That doesn't look like a link yet.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();

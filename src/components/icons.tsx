@@ -65,3 +65,16 @@ export const AlertIcon = () =>
   <Svg>
     <circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.01" />
   </Svg>;
+
+export const ChevronDownIcon = () => 
+  <Svg>
+    <path d="m6 9 6 6 6-6" />
+  </Svg>;
+
+export const EmptyIcon = () => 
+  <Svg size={36}>
+    <rect x="3" y="3" width="8" height="10" rx="2" />
+    <rect x="14" y="3" width="7" height="6" rx="2" />
+    <rect x="3" y="16" width="8" height="5" rx="2" strokeDasharray="2 2" />
+    <rect x="14" y="12" width="7" height="9" rx="2" strokeDasharray="2 2" />
+  </Svg>;

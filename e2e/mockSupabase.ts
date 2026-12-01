@@ -21,7 +21,7 @@ const session = () => ({
   user,
 });
 
-type Tables = { boards?: { id: string; name: string }[] };
+type Tables = Partial<Record<"boards" | "captures", object[]>>;
 
 export async function mockSupabase(page: Page, tables: Tables = {}) {
   await page.route("**/rest/v1/**", (route) => {

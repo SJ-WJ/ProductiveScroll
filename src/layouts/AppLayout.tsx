@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { NavLink, Outlet, useSearchParams } from "react-router";
 import AccountMenu from "../components/AccountMenu";
 import CaptureModal from "../components/CaptureModal";
 import Logo from "../components/Logo";
 import { BoardsIcon, FeedIcon, PlusIcon, SearchIcon, TagsIcon } from "../components/icons";
 import { useBoards } from "../lib/useBoards";
+import type { AppContext } from "../pages/FeedPage";
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-2.5 rounded-md px-3 py-2 text-sm ${isActive ? "bg-[#eeeffe] font-medium text-indigo-700" : "text-zinc-600 hover:bg-zinc-50"}`;
@@ -15,6 +17,11 @@ export default function AppLayout() {
   // The capture modal is open whenever the URL has ?capture=... (the extension will open /?capture=<link>)
   const [params, setParams] = useSearchParams();
   const captureUrl = params.get("capture");
+  const [refreshKey, setRefreshKey] = useState(0); // bumped after a save so the feed reloads
+
+  const openCapture = () => setParams((p) => { p.set("capture", ""); return p; });
+  const closeCapture = () => setParams((p) => { p.delete("capture"); return p; });
+  const context: AppContext = { refreshKey, openCapture };
 
   return (
     <div className="flex min-h-screen bg-paper text-zinc-900">
@@ -41,18 +48,18 @@ export default function AppLayout() {
             <SearchIcon />
             <input type="search" placeholder="Search captures, boards, notes" className="w-full bg-transparent text-sm text-zinc-900 focus:outline-none" />
           </label>
-          <button type="button" onClick={() => setParams({ capture: "" })} className="flex h-10 items-center gap-1.5 rounded-full bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700">
+          <button type="button" onClick={openCapture} className="flex h-10 items-center gap-1.5 rounded-full bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700">
             <PlusIcon /> Capture
           </button>
           <AccountMenu />
         </header>
 
         <main className="flex-1 px-8 py-6">
-          <Outlet />
+          <Outlet context={context} />
         </main>
       </div>
 
-      {captureUrl !== null && <CaptureModal initialUrl={captureUrl} onClose={() => setParams({})} />}
+      {captureUrl !== null && <CaptureModal initialUrl={captureUrl} onClose={closeCapture} onSaved={() => setRefreshKey((k) => k + 1)} />}
     </div>
   );
 }

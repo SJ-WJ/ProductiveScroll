@@ -7,12 +7,12 @@ import { inputClass, labelClass } from "./AuthCard";
 import { AlertIcon, CloseIcon, LinkIcon } from "./icons";
 import TagInput from "./TagInput";
 
-type CaptureModalProps = { initialUrl: string; onClose: () => void };
+type CaptureModalProps = { initialUrl: string; onClose: () => void; onSaved: () => void };
 
 const optional = <span className="font-normal text-muted"> optional</span>;
 const placeholderBox = "flex h-28 items-center justify-center gap-2 rounded-tile border border-dashed border-zinc-300 text-[13px] text-muted";
 
-export default function CaptureModal({ initialUrl, onClose }: CaptureModalProps) {
+export default function CaptureModal({ initialUrl, onClose, onSaved }: CaptureModalProps) {
   const boards = useBoards();
   const [link, setLink] = useState(initialUrl);
   const [result, setResult] = useState<{ url: string; preview: Preview | null } | null>(null);
@@ -72,7 +72,8 @@ export default function CaptureModal({ initialUrl, onClose }: CaptureModalProps)
 
     setBusy(false);
     if (error || boardError) setError("Couldn't save this link. Please try again.");
-    else onClose();
+    onSaved();
+    onClose();
   }
 
   return (
