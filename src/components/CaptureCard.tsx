@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { isNew, kindOf, type Capture } from "../lib/feed";
 import { SOURCE_LABELS } from "../lib/parseLink";
 import { LinkIcon } from "./icons";
 
-export default function CaptureCard({ capture }: { capture: Capture }) {
+type CaptureCardProps = { capture: Capture; to: string };
+
+export default function CaptureCard({ capture, to }: CaptureCardProps) {
   const [imageFailed, setImageFailed] = useState(false);
   const image = imageFailed ? null : capture.thumbnail_url;
   const host = new URL(capture.url).hostname.replace(/^www\./, "");
@@ -52,18 +55,19 @@ export default function CaptureCard({ capture }: { capture: Capture }) {
         <LinkIcon />
         <p className="truncate text-sm font-semibold text-zinc-900">{host}</p>
         <p className="text-xs">Preview unavailable</p>
+        <span className="text-xs font-medium text-indigo-600 underline">Edit details</span>
       </div>
     );
   }
 
   return (
-    <a href={capture.url} target="_blank" rel="noreferrer" className="group relative block rounded-tile focus-visible:outline-2 focus-visible:outline-indigo-600">
+    <Link to={to} className="group relative block rounded-tile focus-visible:outline-2 focus-visible:outline-indigo-600">
       {card}
       {isNew(capture) && (
         <span className="absolute top-3 right-3 h-3 w-3 rounded-full border-2 border-white bg-indigo-600">
           <span className="sr-only">New</span>
         </span>
       )}
-    </a>
+    </Link>
   );
 }

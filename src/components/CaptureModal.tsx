@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabase";
 import { useBoards } from "../lib/useBoards";
 import { inputClass, labelClass } from "./AuthCard";
 import { AlertIcon, CloseIcon, LinkIcon } from "./icons";
+import ImageField from "./ImageField";
 import TagInput from "./TagInput";
 
 type CaptureModalProps = { initialUrl: string; onClose: () => void; onSaved: () => void };
@@ -71,7 +72,7 @@ export default function CaptureModal({ initialUrl, onClose, onSaved }: CaptureMo
       : null;
 
     setBusy(false);
-    if (error || boardError) setError("Couldn't save this link. Please try again.");
+    if (error || boardError) return setError("Couldn't save this link. Please try again.");
     onSaved();
     onClose();
   }
@@ -143,7 +144,7 @@ export default function CaptureModal({ initialUrl, onClose, onSaved }: CaptureMo
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="image" className={labelClass}>Image{optional}</label>
-              <input id="image" type="url" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="Paste an image link" className={inputClass} />
+              <ImageField id="image" value={imageUrl} onChange={setImageUrl} />
             </div>
           </>
         )}

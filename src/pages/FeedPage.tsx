@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useOutletContext, useSearchParams } from "react-router";
 import CaptureCard from "../components/CaptureCard";
+import CaptureDetail from "../components/CaptureDetail";
 import FilterBar from "../components/FilterBar";
 import { EmptyIcon } from "../components/icons";
 import { filterCaptures, isNew, NO_FILTERS, type Filters, type Kind } from "../lib/feed";
@@ -11,7 +12,7 @@ export type AppContext = { refreshKey: number; openCapture: () => void };
 
 export default function FeedPage() {
   const { refreshKey, openCapture } = useOutletContext<AppContext>();
-  const captures = useCaptures(refreshKey);
+  const { captures, reload } = useCaptures(refreshKey);
 
   // Filters live in the URL (?type=video&tag=coffee), so Back and reload keep them
   const [params, setParams] = useSearchParams();
@@ -29,6 +30,20 @@ export default function FeedPage() {
       if (tag) p.set("tag", tag); else p.delete("tag");
       return p;
     });
+  }
+
+  // The open capture is in the URL too (?open=<id>), so it survives a reload and Back closes it
+  const openId = params.get("open");
+  const selected = captures?.find((c) => c.id === openId);
+
+  function linkTo(id: string) {
+    const next = new URLSearchParams(params);
+    next.set("open", id);
+    return `?${next}`;
+  }
+
+  function closeDetail() {
+    setParams((p) => { p.delete("open"); return p; });
   }
 
   if (!captures) return null;
@@ -62,7 +77,7 @@ export default function FeedPage() {
 
       {shown.length > 0 ? (
         <div className="columns-2 gap-4 md:columns-3 lg:columns-4 xl:columns-5 *:mb-4 *:break-inside-avoid">
-          {shown.map((capture) => <CaptureCard key={capture.id} capture={capture} />)}
+          {shown.map((capture) => <CaptureCard key={capture.id} capture={capture} to={linkTo(capture.id)} />)}
         </div>
       ) : (
         <EmptyState
@@ -81,6 +96,8 @@ export default function FeedPage() {
           </button>
         </EmptyState>
       )}
+
+      {selected && <CaptureDetail key={selected.id} capture={selected} onClose={closeDetail} onChanged={reload} />}
     </div>
   );
 }

@@ -78,3 +78,8 @@ export const EmptyIcon = () =>
     <rect x="3" y="16" width="8" height="5" rx="2" strokeDasharray="2 2" />
     <rect x="14" y="12" width="7" height="9" rx="2" strokeDasharray="2 2" />
   </Svg>;
+
+export const TrashIcon = () => 
+  <Svg>
+    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+  </Svg>;
