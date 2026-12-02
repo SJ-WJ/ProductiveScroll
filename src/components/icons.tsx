@@ -102,3 +102,16 @@ export const ImageIcon = () =>
     <circle cx="9" cy="10" r="1.5" />
     <path d="m21 16-5-5-9 9" />
   </Svg>;
+
+export const MoreIcon = () => 
+  <Svg>
+    <circle cx="5" cy="12" r="1" />
+    <circle cx="12" cy="12" r="1" />
+    <circle cx="19" cy="12" r="1" />
+  </Svg>;
+
+export const NoResultsIcon = () => 
+  <Svg size={36}>
+    <circle cx="11" cy="11" r="6" />
+    <path d="m20 20-4.5-4.5M8.5 11h5" />
+  </Svg>;

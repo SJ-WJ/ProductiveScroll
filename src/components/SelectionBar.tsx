@@ -2,11 +2,13 @@ import { useApp } from "../lib/AppContext";
 import type { Capture } from "../lib/feed";
 import AddToBoard from "./AddToBoard";
 import { CloseIcon } from "./icons";
+import TagMenu from "./TagMenu";
 
-type SelectionBarProps = { captures: Capture[]; onClear: () => void; onDelete: () => void };
+type SelectionBarProps = { captures: Capture[]; allTags: string[]; onClear: () => void; onDelete: () => void };
+
 
 /** Actions for the cards ticked in the feed. */
-export default function SelectionBar({ captures, onClear, onDelete }: SelectionBarProps) {
+export default function SelectionBar({ captures, allTags, onClear, onDelete }: SelectionBarProps) {
   const { openNewBoard } = useApp();
 
   return (
@@ -18,6 +20,7 @@ export default function SelectionBar({ captures, onClear, onDelete }: SelectionB
       <button type="button" onClick={() => openNewBoard(captures)} className="rounded-full px-3 py-1.5 hover:bg-white/10">
         New board from selection
       </button>
+      <TagMenu captures={captures} allTags={allTags} />
       <button type="button" onClick={onDelete} className="rounded-full px-3 py-1.5 text-red-300 hover:bg-white/10">
         Delete
       </button>

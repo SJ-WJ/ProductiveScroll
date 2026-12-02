@@ -12,7 +12,7 @@ const boardLink = ({ isActive }: { isActive: boolean }) =>
 
 /** The sidebar and top bar around the feed, Boards and Tags pages. */
 export default function AppLayout() {
-  const { boards, openCapture, openNewBoard } = useApp();
+  const { boards, openCapture, openNewBoard, openSearch } = useApp();
 
   return (
     <div className="flex min-h-screen bg-paper text-zinc-900">
@@ -35,10 +35,11 @@ export default function AppLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-3 px-8 py-4">
-          <label className="flex h-10 flex-1 items-center gap-2 rounded-full bg-[#efeeea] px-4 text-muted">
+          <button type="button" onClick={openSearch} className="flex h-10 flex-1 items-center gap-2 rounded-full bg-[#efeeea] px-4 text-left text-sm text-muted hover:bg-[#e8e7e2]">
             <SearchIcon />
-            <input type="search" placeholder="Search captures, boards, notes" className="w-full bg-transparent text-sm text-zinc-900 focus:outline-none" />
-          </label>
+            <span className="flex-1">Search captures, boards, notes</span>
+            <kbd className="hidden rounded-md border border-zinc-300 px-1.5 py-0.5 text-2xs sm:block">⌘K</kbd>
+          </button>
           <button type="button" onClick={openCapture} className="flex h-10 items-center gap-1.5 rounded-full bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700">
             <PlusIcon /> Capture
           </button>

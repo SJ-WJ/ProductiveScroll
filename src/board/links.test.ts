@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { linkedIds, notesForCapture, plainText } from "./links";
+import { linkedIds, notesForCapture, notesOnBoard, plainText } from "./links";
 
 const text = (...paragraphs: string[]) => ({
   type: "doc",
@@ -43,4 +43,8 @@ test("notesForCapture returns only notes linked to that capture's cards", () => 
   expect(notesForCapture(records, "c1")).toEqual(["Check Whyte Ave\nbefore and after"]);
   expect(notesForCapture(records, "c2")).toEqual(["Winter version?"]);
   expect(notesForCapture(records, "c9")).toEqual([]);
+});
+
+test("notesOnBoard returns every note's text", () => {
+  expect(notesOnBoard(records)).toEqual(["Check Whyte Ave\nbefore and after", "Winter version?"]);
 });

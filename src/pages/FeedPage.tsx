@@ -132,7 +132,7 @@ export default function FeedPage() {
       )}
 
       {selected.length > 0 && (
-        <SelectionBar captures={selected} onClear={() => setSelectedIds([])} onDelete={() => setConfirmDelete(true)} />
+        <SelectionBar captures={selected} allTags={[...new Set(captures.flatMap((c) => c.tags))]} onClear={() => setSelectedIds([])} onDelete={() => setConfirmDelete(true)} />
       )}
       {confirmDelete && (
         <DeleteDialog

@@ -11,6 +11,7 @@ export type App = {
   refresh: () => void; // reload captures and boards after a change
   openCapture: () => void;
   openNewBoard: (captures?: Capture[]) => void;
+  openSearch: () => void;
   notify: (toast: Toast) => void;
 };
 

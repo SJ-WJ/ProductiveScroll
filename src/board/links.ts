@@ -45,3 +45,11 @@ export function notesForCapture(records: CanvasRecord[], captureId: string) {
     .map((note) => plainText(note.props.richText as RichText).trim())
     .filter(Boolean);
 }
+
+/** The text of every note on one saved board (used by search). */
+export function notesOnBoard(records: CanvasRecord[]) {
+  return records
+    .filter((r): r is ShapeRecord => r.typeName === "shape" && (r as ShapeRecord).type === "note")
+    .map((note) => plainText(note.props.richText as RichText).trim())
+    .filter(Boolean);
+}
