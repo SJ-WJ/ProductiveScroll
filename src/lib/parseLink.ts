@@ -42,3 +42,5 @@ export function parseLink(input: string): ParsedLink | null {
   const source = DOMAINS.find(([domain]) => host === domain || host.endsWith(`.${domain}`))?.[1] ?? "web";
   return { url: url.href, host, source };
 }
+
+export const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, "");

@@ -1,26 +1,34 @@
-import type { ReactNode } from "react";
-import { useOutletContext, useSearchParams } from "react-router";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import CaptureCard from "../components/CaptureCard";
 import CaptureDetail from "../components/CaptureDetail";
+import DeleteDialog from "../components/DeleteDialog";
+import EmptyState from "../components/EmptyState";
 import FilterBar from "../components/FilterBar";
 import { EmptyIcon } from "../components/icons";
+import SelectionBar from "../components/SelectionBar";
+import { useApp } from "../lib/AppContext";
 import { filterCaptures, isNew, NO_FILTERS, type Filters, type Kind } from "../lib/feed";
 import type { Source } from "../lib/parseLink";
+import { supabase } from "../lib/supabase";
 import { useCaptures } from "../lib/useCaptures";
 
-export type AppContext = { refreshKey: number; openCapture: () => void };
+const button = "h-10 rounded-full px-4 text-sm font-medium";
 
 export default function FeedPage() {
-  const { refreshKey, openCapture } = useOutletContext<AppContext>();
-  const { captures, reload } = useCaptures(refreshKey);
+  const { boards, refreshKey, refresh, openCapture } = useApp();
+  const captures = useCaptures(refreshKey);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
-  // Filters live in the URL (?type=video&tag=coffee), so Back and reload keep them
+  // Filters and the open capture live in the URL (?type=video&open=<id>), so Back and reload keep them
   const [params, setParams] = useSearchParams();
   const filters: Filters = {
     sources: params.getAll("source") as Source[],
     kind: params.get("type") as Kind | null,
     tag: params.get("tag"),
   };
+  const open = captures?.find((c) => c.id === params.get("open"));
 
   function setFilters({ sources, kind, tag }: Filters) {
     setParams((p) => {
@@ -32,10 +40,6 @@ export default function FeedPage() {
     });
   }
 
-  // The open capture is in the URL too (?open=<id>), so it survives a reload and Back closes it
-  const openId = params.get("open");
-  const selected = captures?.find((c) => c.id === openId);
-
   function linkTo(id: string) {
     const next = new URLSearchParams(params);
     next.set("open", id);
@@ -46,12 +50,31 @@ export default function FeedPage() {
     setParams((p) => { p.delete("open"); return p; });
   }
 
+  function toggleSelect(id: string) {
+    setSelectedIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+  }
+
+  // Escape clears the selection
+  useEffect(() => {
+    if (!selectedIds.length) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelectedIds([]);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [selectedIds.length]);
+
+  async function deleteSelected() {
+    await supabase.from("captures").delete().in("id", selectedIds);
+    setConfirmDelete(false);
+    setSelectedIds([]);
+    refresh();
+  }
+
   if (!captures) return null;
 
   if (captures.length === 0) {
     return (
-      <EmptyState title="Your library is empty" text="Save your first link with Capture. Videos, posts and articles all work.">
-        <button type="button" onClick={openCapture} className="h-10 rounded-full bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700">
+      <EmptyState icon={<EmptyIcon />} title="Your library is empty" text="Save your first link with Capture. Videos, posts and articles all work.">
+        <button type="button" onClick={openCapture} className={`${button} bg-indigo-600 px-5 font-semibold text-white hover:bg-indigo-700`}>
           Capture a link
         </button>
       </EmptyState>
@@ -59,6 +82,7 @@ export default function FeedPage() {
   }
 
   const shown = filterCaptures(captures, filters);
+  const selected = captures.filter((c) => selectedIds.includes(c.id));
   const newCount = captures.filter((c) => isNew(c)).length;
   const withoutTag = filters.tag ? filterCaptures(captures, { ...filters, tag: null }).length : 0;
 
@@ -77,40 +101,48 @@ export default function FeedPage() {
 
       {shown.length > 0 ? (
         <div className="columns-2 gap-4 md:columns-3 lg:columns-4 xl:columns-5 *:mb-4 *:break-inside-avoid">
-          {shown.map((capture) => <CaptureCard key={capture.id} capture={capture} to={linkTo(capture.id)} />)}
+          {shown.map((capture) => (
+            <CaptureCard
+              key={capture.id}
+              capture={capture}
+              to={linkTo(capture.id)}
+              selected={selectedIds.includes(capture.id)}
+              selecting={selectedIds.length > 0}
+              onToggleSelect={() => toggleSelect(capture.id)}
+            />
+          ))}
         </div>
       ) : (
         <EmptyState
+          icon={<EmptyIcon />}
           title="No captures match these filters"
           text={withoutTag > 0
             ? `You have ${withoutTag} ${withoutTag === 1 ? "capture" : "captures"} matching the other filters, but none are tagged ${filters.tag}.`
             : "Try removing a filter."}
         >
           {filters.tag && (
-            <button type="button" onClick={() => setFilters({ ...filters, tag: null })} className="h-10 rounded-full border border-zinc-300 bg-white px-4 text-sm font-medium hover:bg-zinc-50">
+            <button type="button" onClick={() => setFilters({ ...filters, tag: null })} className={`${button} border border-zinc-300 bg-white hover:bg-zinc-50`}>
               Remove tag filter
             </button>
           )}
-          <button type="button" onClick={() => setFilters(NO_FILTERS)} className="h-10 rounded-full bg-zinc-900 px-4 text-sm font-medium text-white hover:bg-zinc-700">
+          <button type="button" onClick={() => setFilters(NO_FILTERS)} className={`${button} bg-zinc-900 text-white hover:bg-zinc-700`}>
             Clear all filters
           </button>
         </EmptyState>
       )}
 
-      {selected && <CaptureDetail key={selected.id} capture={selected} onClose={closeDetail} onChanged={reload} />}
-    </div>
-  );
-}
-
-type EmptyStateProps = { title: string; text: string; children: ReactNode };
-
-function EmptyState({ title, text, children }: EmptyStateProps) {
-  return (
-    <div className="mx-auto flex max-w-sm flex-col items-center gap-3 py-20 text-center">
-      <span className="text-muted"><EmptyIcon /></span>
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="text-[13px] text-muted">{text}</p>
-      <div className="mt-2 flex gap-2">{children}</div>
+      {selected.length > 0 && (
+        <SelectionBar captures={selected} onClear={() => setSelectedIds([])} onDelete={() => setConfirmDelete(true)} />
+      )}
+      {confirmDelete && (
+        <DeleteDialog
+          captures={selected}
+          boards={(boards ?? []).filter((b) => b.captures.some((c) => selectedIds.includes(c.id)))}
+          onCancel={() => setConfirmDelete(false)}
+          onConfirm={deleteSelected}
+        />
+      )}
+      {open && <CaptureDetail key={open.id} capture={open} onClose={closeDetail} />}
     </div>
   );
 }

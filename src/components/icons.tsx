@@ -83,3 +83,15 @@ export const TrashIcon = () =>
   <Svg>
     <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
   </Svg>;
+
+export const CheckIcon = () => 
+  <Svg>
+    <path d="m5 12 5 5 9-10" />
+  </Svg>;
+
+export const BoardsEmptyIcon = () =>
+  <Svg size={36}>
+    <rect x="3" y="7" width="7" height="8" rx="1.5" />
+    <rect x="14" y="9" width="7" height="6" rx="1.5" />
+    <path d="M10 10c1.5-1.5 2.5-1.5 4 0" />
+  </Svg>;

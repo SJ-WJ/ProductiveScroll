@@ -4,7 +4,8 @@ import { mockSupabase, TEST_PASSWORD } from "./mockSupabase.ts";
 const library = [
   { id: "1", url: "https://instagram.com/p/abc", source: "instagram", title: "Shelving system study", author: "@designarchive", thumbnail_url: null, tags: ["industrial design"], created_at: new Date().toISOString() },
 ];
-const onBoard = [{ boards: { id: "b1", name: "Dieter Rams archive" } }];
+
+const boards = [{ id: "b1", name: "Dieter Rams archive", updated_at: "2026-11-30T00:00:00Z", board_captures: [{ captures: library[0] }] }];
 
 async function logIn(page: Page) {
   await page.goto("/login");
@@ -28,7 +29,7 @@ async function recordChanges(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await mockSupabase(page, { captures: library, board_captures: onBoard });
+  await mockSupabase(page, { captures: library, boards });
 });
 
 test("clicking a card opens its details, and Escape closes them", async ({ page }) => {

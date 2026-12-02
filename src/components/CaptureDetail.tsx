@@ -1,26 +1,29 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router";
+import { useApp } from "../lib/AppContext";
+import { boardsWith } from "../lib/board";
 import type { Capture } from "../lib/feed";
-import { SOURCE_LABELS } from "../lib/parseLink";
+import { hostOf, SOURCE_LABELS } from "../lib/parseLink";
 import { supabase } from "../lib/supabase";
 import { timeAgo } from "../lib/timeAgo";
-import { useCaptureBoards } from "../lib/useCaptureBoards";
+import AddToBoard from "./AddToBoard";
 import DeleteDialog from "./DeleteDialog";
 import { CloseIcon } from "./icons";
 import ImageField from "./ImageField";
 
-type CaptureDetailProps = { capture: Capture; onClose: () => void; onChanged: () => void };
+type CaptureDetailProps = { capture: Capture; onClose: () => void };
 
 const heading = "text-[13px] font-semibold";
 const dashedPill = "h-9 rounded-full border border-dashed border-zinc-300 px-3.5 text-[13px] text-muted hover:bg-zinc-50";
 
-export default function CaptureDetail({ capture, onClose, onChanged }: CaptureDetailProps) {
-  const boards = useCaptureBoards(capture.id);
+export default function CaptureDetail({ capture, onClose }: CaptureDetailProps) {
+  const { boards: allBoards, refresh } = useApp();
+  const boards = boardsWith(allBoards ?? [], capture.id);
   const [title, setTitle] = useState(capture.title ?? "");
   const [imageUrl, setImageUrl] = useState("");
   const [newTag, setNewTag] = useState<string | null>(null); // null = the "+ Add tag" button is showing
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const host = new URL(capture.url).hostname.replace(/^www\./, "");
+  const host = hostOf(capture.url);
 
   useEffect(() => {
     if (confirmDelete) return; // Escape closes the dialog first
@@ -31,7 +34,7 @@ export default function CaptureDetail({ capture, onClose, onChanged }: CaptureDe
 
   async function save(changes: Partial<Capture>) {
     await supabase.from("captures").update(changes).eq("id", capture.id);
-    onChanged();
+    refresh();
   }
 
   function saveTitle() {
@@ -55,7 +58,7 @@ export default function CaptureDetail({ capture, onClose, onChanged }: CaptureDe
 
   async function deleteCapture() {
     await supabase.from("captures").delete().eq("id", capture.id);
-    onChanged();
+    refresh();
     onClose();
   }
 
@@ -65,7 +68,7 @@ export default function CaptureDetail({ capture, onClose, onChanged }: CaptureDe
         role="dialog"
         aria-label="Capture details"
         onMouseDown={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-[480px] flex-col border-l border-zinc-200 bg-white"
+        className="flex h-full w-full max-w-120 flex-col border-l border-zinc-200 bg-white"
       >
         <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
           <button type="button" aria-label="Close" onClick={onClose} className="rounded-md p-1 text-muted hover:bg-zinc-100">
@@ -143,12 +146,12 @@ export default function CaptureDetail({ capture, onClose, onChanged }: CaptureDe
           <section className="flex flex-col gap-2.5">
             <h3 className={heading}>Boards</h3>
             <div className="flex flex-wrap gap-2">
-              {boards.length === 0 && <p className="text-[13px] text-muted">Not on a board yet.</p>}
               {boards.map((board) => (
                 <Link key={board.id} to={`/boards/${board.id}`} className="flex h-9 items-center rounded-full bg-[#eeeffe] px-3.5 text-[13px] font-medium text-indigo-700">
                   {board.name}
                 </Link>
               ))}
+              <AddToBoard captures={[capture]} variant="dashed" />
             </div>
           </section>
 
@@ -171,7 +174,7 @@ export default function CaptureDetail({ capture, onClose, onChanged }: CaptureDe
 
         {/* Inside the panel, so clicks in the dialog don't count as clicks outside the panel */}
         {confirmDelete && (
-          <DeleteDialog capture={capture} boards={boards} onCancel={() => setConfirmDelete(false)} onConfirm={deleteCapture} />
+          <DeleteDialog captures={[capture]} boards={boards} onCancel={() => setConfirmDelete(false)} onConfirm={deleteCapture} />
         )}
       </aside>
     </div>
