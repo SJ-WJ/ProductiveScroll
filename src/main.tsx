@@ -13,6 +13,7 @@ import NotFoundPage from "./pages/NotFoundPage";
 import RequireAuth from "./components/RequireAuth";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
+import AppProvider from "./layouts/AppProvider";
 
 const router = createBrowserRouter([
   { path: "/login", element: <LoginPage />},
@@ -21,14 +22,19 @@ const router = createBrowserRouter([
     element: <RequireAuth />,
     children: [
       {
-        element: <AppLayout />,
+        element: <AppProvider />,
         children: [
-          { index: true, element: <FeedPage /> },
-          { path: "boards", element: <BoardsPage /> },
-          { path: "tags", element: <TagsPage /> },
+          {
+            element: <AppLayout />,
+            children: [
+              { index: true, element: <FeedPage /> },
+              { path: "boards", element: <BoardsPage /> },
+              { path: "tags", element: <TagsPage /> },
+            ],
+          },
+          { path: "/boards/:boardId", element: <BoardPage /> },
         ],
       },
-      { path: "/boards/:boardId", element: <BoardPage /> },
     ],
   },
   {path: "*", element: <NotFoundPage />},

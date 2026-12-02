@@ -1,4 +1,4 @@
-import { createShapeId, getSnapshot, type Editor, type TLRecord, type VecLike } from "tldraw";
+import { createShapeId, getSnapshot, type Editor, type TLRecord, type VecLike, type TLShapeId, type TLArrowShape, type TLArrowBinding } from "tldraw";
 import type { Capture } from "../lib/feed";
 import { supabase } from "../lib/supabase";
 import type { CaptureShape } from "./CaptureShapeUtil";
@@ -50,4 +50,35 @@ export async function saveCanvas(editor: Editor, boardId: string) {
     .update({ canvas: getSnapshot(editor.store).document, updated_at: new Date().toISOString() })
     .eq("id", boardId);
   return !error;
+}
+
+/** Joins two shapes with a dashed line (an arrow without a head), which is how a note is linked. */
+export function linkShapes(editor: Editor, fromId: TLShapeId, toId: TLShapeId) {
+  const from = editor.getShapePageBounds(fromId);
+  const to = editor.getShapePageBounds(toId);
+  if (!from || !to) return;
+
+  const arrowId = createShapeId();
+  editor.createShape<TLArrowShape>({
+    id: arrowId,
+    type: "arrow",
+    x: from.center.x,
+    y: from.center.y,
+    props: { dash: "dashed", arrowheadEnd: "none", start: { x: 0, y: 0 }, end: { x: to.center.x - from.center.x, y: to.center.y - from.center.y } },
+  });
+
+  // Binding each end to a shape is what makes the line follow the shapes when they move
+  const end = (shapeId: TLShapeId, terminal: "start" | "end") => ({
+    type: "arrow" as const,
+    fromId: arrowId,
+    toId: shapeId,
+    props: { terminal, normalizedAnchor: { x: 0.5, y: 0.5 }, isExact: false, isPrecise: false, snap: "none" as const },
+  });
+  editor.createBindings<TLArrowBinding>([end(fromId, "start"), end(toId, "end")]);
+}
+
+/** Which captures are on the board right now, straight from the database. */
+export async function fetchBoardCaptureIds(boardId: string) {
+  const { data } = await supabase.from("board_captures").select("capture_id").eq("board_id", boardId);
+  return (data ?? []).map((link) => link.capture_id as string);
 }

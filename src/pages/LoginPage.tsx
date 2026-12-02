@@ -44,8 +44,8 @@ export default function LoginPage() {
       <section className="flex h-screen min-w-0 flex-[1_1_520px] flex-col overflow-hidden bg-zinc-900 text-white">
         <div className="flex flex-col gap-8 p-12 pb-8">
           <Logo inverted />
-          <div className="flex max-w-[520px] flex-col gap-3">
-            <h1 className="text-[40px] leading-[44px] font-semibold text-balance">Save your finds. Explore on your desktop.</h1>
+          <div className="flex max-w-130 flex-col gap-3">
+            <h1 className="text-[40px] leading-11 font-semibold text-balance">Save your finds. Explore on your desktop.</h1>
             <p className="text-zinc-400">
               Everything you save from YouTube, TikTok, Instagram, X, Substack and the rest of the web lands in one
               library, ready to sort into boards.
@@ -56,7 +56,7 @@ export default function LoginPage() {
       </section>
 
       <section className="flex min-w-0 flex-[1_1_420px] items-center justify-center p-12">
-        <form onSubmit={handleSubmit} className="flex w-full max-w-[380px] flex-col gap-5">
+        <form onSubmit={handleSubmit} className="flex w-full max-w-95 flex-col gap-5">
           <div className="flex flex-col gap-2">
             <h2 className="text-2xl font-semibold">{isLogin ? "Welcome back" : "Create your account"}</h2>
             <p className="text-sm text-muted">{isLogin ? "Log in to pick up where you left off." : "Let your ideas flow"}</p>

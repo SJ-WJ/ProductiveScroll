@@ -1,4 +1,4 @@
-import { BaseBoxShapeUtil, HTMLContainer, T, type RecordProps, type TLShape } from "tldraw";
+import { BaseBoxShapeUtil, HTMLContainer, Rectangle2d, T, type RecordProps, type TLShape } from "tldraw";
 import CanvasCard from "./CanvasCard";
 
 // Tell tldraw about our own shape type, "capture", and what it stores
@@ -31,5 +31,16 @@ export class CaptureShapeUtil extends BaseBoxShapeUtil<CaptureShape> {
     const path = new Path2D();
     path.roundRect(0, 0, shape.props.w, shape.props.h, 14);
     return path;
+  }
+
+  // A solid card: clicking anywhere inside it counts as clicking the card, not the empty canvas behind it
+  getGeometry(shape: CaptureShape) {
+    return new Rectangle2d({ width: shape.props.w, height: shape.props.h, isFilled: true });
+  }
+
+  // Claim double-clicks (the board page opens the detail panel for them).
+  // Without this, tldraw would start a new text box on top of the card.
+  override onDoubleClick(shape: CaptureShape) {
+    return { id: shape.id, type: shape.type };
   }
 }

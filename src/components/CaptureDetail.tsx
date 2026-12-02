@@ -10,6 +10,7 @@ import AddToBoard from "./AddToBoard";
 import DeleteDialog from "./DeleteDialog";
 import { CloseIcon } from "./icons";
 import ImageField from "./ImageField";
+import { useCaptureNotes } from "../board/useCaptureNotes";
 
 type CaptureDetailProps = { capture: Capture; onClose: () => void };
 
@@ -19,6 +20,7 @@ const dashedPill = "h-9 rounded-full border border-dashed border-zinc-300 px-3.5
 export default function CaptureDetail({ capture, onClose }: CaptureDetailProps) {
   const { boards: allBoards, refresh } = useApp();
   const boards = boardsWith(allBoards ?? [], capture.id);
+  const notes = useCaptureNotes(capture.id, boards);
   const [title, setTitle] = useState(capture.title ?? "");
   const [imageUrl, setImageUrl] = useState("");
   const [newTag, setNewTag] = useState<string | null>(null); // null = the "+ Add tag" button is showing
@@ -157,12 +159,20 @@ export default function CaptureDetail({ capture, onClose }: CaptureDetailProps) 
 
           <section className="flex flex-col gap-2.5">
             <h3 className={heading}>Notes</h3>
-            <p className="rounded-lg bg-[#f3f2ee] p-3.5 text-[13px] text-muted">
-              No notes yet. Notes are written next to this capture on a board.{" "}
-              {boards[0] && (
-                <Link to={`/boards/${boards[0].id}`} className="font-medium text-indigo-600 underline">Open {boards[0].name}</Link>
-              )}
-            </p>
+            {notes.map((note, i) => (
+              <div key={i} className="flex flex-col gap-1.5 rounded-lg border border-[#f3e3a1] bg-[#fefbea] p-3.5">
+                <p className="text-[13px] whitespace-pre-line">{note.text}</p>
+                <Link to={`/boards/${note.boardId}`} className="text-xs text-muted underline hover:text-zinc-900">on {note.boardName}</Link>
+              </div>
+            ))}
+            {notes.length === 0 && (
+              <p className="rounded-lg bg-[#f3f2ee] p-3.5 text-[13px] text-muted">
+                No notes yet. Notes are written next to this capture on a board, then linked to it.{" "}
+                {boards[0] && (
+                  <Link to={`/boards/${boards[0].id}`} className="font-medium text-indigo-600 underline">Open {boards[0].name}</Link>
+                )}
+              </p>
+            )}
           </section>
         </div>
 
