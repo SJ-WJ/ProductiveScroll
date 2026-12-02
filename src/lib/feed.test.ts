@@ -43,3 +43,7 @@ test("isNew is true only for the last 7 days", () => {
   expect(isNew(capture("a", "web", [], "2026-11-25T00:00:00Z"), now)).toBe(true);
   expect(isNew(capture("b", "web", [], "2026-11-20T00:00:00Z"), now)).toBe(false);
 });
+
+test("your own uploads count as images", () => {
+  expect(ids(filterCaptures([...library, capture("photo", "upload")], { ...NO_FILTERS, kind: "image" }))).toEqual(["ig", "photo"]);
+});

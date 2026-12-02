@@ -95,3 +95,10 @@ export const BoardsEmptyIcon = () =>
     <rect x="14" y="9" width="7" height="6" rx="1.5" />
     <path d="M10 10c1.5-1.5 2.5-1.5 4 0" />
   </Svg>;
+
+export const ImageIcon = () => 
+  <Svg size={28}>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <circle cx="9" cy="10" r="1.5" />
+    <path d="m21 16-5-5-9 9" />
+  </Svg>;

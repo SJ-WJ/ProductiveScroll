@@ -85,3 +85,23 @@ test("opening /?capture=<link> starts a capture (used by the browser extension)"
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
 });
+
+test("uploading an image from the computer saves it as a capture", async ({ page }) => {
+  await page.route("**/storage/v1/object/**", (route) => route.fulfill({ json: { Key: "capture-images/x.png" } }));
+  const saved = await recordSaves(page);
+  await logIn(page);
+
+  await page.getByRole("button", { name: "Capture", exact: true }).click();
+  await page.getByRole("button", { name: "Image", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Capture an image" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save" })).toBeDisabled(); // nothing chosen yet
+
+  await page.getByLabel("Image file").setInputFiles({ name: "whiteboard.png", mimeType: "image/png", buffer: Buffer.from("png") });
+  await expect(page.getByText("whiteboard.png")).toBeVisible();
+  await page.getByLabel("Title").fill("Whiteboard from Tuesday");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  await expect(page.getByRole("dialog")).toBeHidden();
+  expect(saved[0]).toMatchObject({ source: "upload", title: "Whiteboard from Tuesday", url: expect.stringContaining("/capture-images/") });
+  expect(saved[0].thumbnail_url).toBe(saved[0].url); // the picture is the capture
+});

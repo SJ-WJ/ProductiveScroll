@@ -31,8 +31,8 @@ test("filtering by type and source", async ({ page }) => {
   await mockSupabase(page, { captures: library });
   await logIn(page);
 
-  await page.getByRole("button", { name: "Text", exact: true }).click();
-  await expect(page).toHaveURL("/?type=text");
+  await page.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(page).toHaveURL("/?type=post");
   await expect(page.getByRole("link", { name: /Most transit maps/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /How Copenhagen/ })).toBeHidden();
 

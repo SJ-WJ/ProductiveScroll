@@ -27,7 +27,7 @@ export default function FilterBar({ captures, filters, onChange }: FilterBarProp
       <SourceMenu counts={sourceCounts} selected={filters.sources} onToggle={toggleSource} />
       {divider}
 
-      {([null, "video", "image", "text", "article"] as (Kind | null)[]).map((kind) => (
+      {([null, "video", "image", "post", "article"] as (Kind | null)[]).map((kind) => (
         <button
           key={kind ?? "all"}
           type="button"

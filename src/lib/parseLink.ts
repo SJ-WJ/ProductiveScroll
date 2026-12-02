@@ -1,4 +1,4 @@
-export type Source = "youtube" | "tiktok" | "instagram" | "x" | "reddit" | "substack" | "vimeo" | "web";
+export type Source = "youtube" | "tiktok" | "instagram" | "x" | "reddit" | "substack" | "vimeo" | "web" | "upload";
 
 export const SOURCE_LABELS: Record<Source, string> = {
   youtube: "YouTube",
@@ -9,6 +9,7 @@ export const SOURCE_LABELS: Record<Source, string> = {
   substack: "Substack",
   vimeo: "Vimeo",
   web: "Web",
+  upload: "Upload",
 };
 
 const DOMAINS: [string, Source][] = [

@@ -8,6 +8,10 @@ const OEMBED: Record<string, string> = {
   "youtu.be": "https://www.youtube.com/oembed?format=json&url=",
   "tiktok.com": "https://www.tiktok.com/oembed?url=",
   "vimeo.com": "https://vimeo.com/api/oembed.json?url=",
+  "twitter.com": "https://publish.twitter.com/oembed?omit_script=1&url=",
+  "x.com": "https://publish.twitter.com/oembed?omit_script=1&url=",
+  "reddit.com": "https://www.reddit.com/oembed?url=",
+  "instagram.com": "https://graph.facebook.com/v25.0/instagram_oembed?url=",
 };
 
 export async function GET(request: Request) {
@@ -29,20 +33,36 @@ function get(url: string) {
   });
 }
 
-// YouTube, TikTok and Vimeo publish an official "oEmbed" endpoint with the title, author and thumbnail.
+// These sites publish an official "oEmbed" endpoint: preview details anyone can ask for, no login needed
 async function fromOEmbed(target: string): Promise<Preview | null> {
   const host = new URL(target).hostname.replace(/^www\./, "");
   const endpoint = Object.entries(OEMBED).find(([domain]) => host === domain || host.endsWith(`.${domain}`))?.[1];
   if (!endpoint) return null;
 
+  // X's endpoint still expects the old twitter.com address
+  const link = host === "x.com" ? target.replace(/\/\/(www\.)?x\.com/, "//twitter.com") : target;
+
   try {
-    const res = await get(endpoint + encodeURIComponent(target));
+    const res = await get(endpoint + encodeURIComponent(link));
     if (!res.ok) return null;
-    const data: { title?: string; author_name?: string; thumbnail_url?: string } = await res.json();
-    return data.title ? { title: data.title, author: data.author_name ?? null, thumbnailUrl: data.thumbnail_url ?? null } : null;
+    const data = (await res.json()) as { title?: string; author_name?: string; thumbnail_url?: string; html?: string };
+
+    // Tweets have no title: the post's words are inside the embed's HTML instead
+    const title = data.title || tweetText(data.html);
+    return title ? { title, author: data.author_name ?? null, thumbnailUrl: data.thumbnail_url ?? null } : null;
   } catch {
     return null;
   }
+}
+
+/** Pulls a tweet's words out of X's embed HTML: the first <p>, without tags or photo links. */
+export function tweetText(html = "") {
+  const paragraph = html.match(/<p[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? "";
+  const text = paragraph
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/pic\.twitter\.com\/\S+/g, "");
+  return decode(text).trim() || null;
 }
 
 // Every other site: read the Open Graph <meta> tags most pages include for link previews.
@@ -74,6 +94,7 @@ async function fromOpenGraph(target: string): Promise<Preview | null> {
 
 function decode(text: string) {
   return text
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
     .replace(/&#0?39;|&apos;/g, "'")

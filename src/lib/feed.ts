@@ -11,19 +11,20 @@ export type Capture = {
   created_at: string;
 };
 
-export type Kind = "video" | "image" | "text" | "article";
+export type Kind = "video" | "image" | "post" | "article";
 
-export const KIND_LABELS: Record<Kind, string> = { video: "Video", image: "Image", text: "Text", article: "Article" };
+export const KIND_LABELS: Record<Kind, string> = { video: "Video", image: "Image", post: "Post", article: "Article" };
 
 const KIND_OF: Record<Source, Kind> = {
   youtube: "video",
   tiktok: "video",
   vimeo: "video",
   instagram: "image",
-  x: "text",
-  reddit: "text",
+  x: "post",
+  reddit: "post",
   substack: "article",
   web: "article",
+  upload: "image",
 };
 
 export const kindOf = (source: Source): Kind => KIND_OF[source] ?? "article";
